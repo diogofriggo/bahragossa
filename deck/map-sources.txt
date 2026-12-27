@@ -1,0 +1,62 @@
+## Street activity by time of day
+
+Regional traffic and the detailed districts' sidewalk crowds follow each game's clock. These are simulated densities. There is no live traffic or pedestrian feed.
+
+New York uses two 2024 datasets from the New York City Department of Transportation, published via NYC Open Data.
+
+- [Automated Traffic Volume Counts](https://data.cityofnewyork.us/Transportation/Automated-Traffic-Volume-Counts/7ym2-wayt) supplied 95,203 nonnegative 15-minute vehicle observations at sampled roads and bridges.
+- [Bicycle and Pedestrian Counts](https://data.cityofnewyork.us/Transportation/Bicycle-and-Pedestrian-Counts/ct66-47at) supplied 525,812 nonnegative raw 15-minute pedestrian observations. Bicycle observations are excluded. The publisher reports timestamps in EST.
+
+The game pools all observed dates and locations by recorded hour. Each hour's sum divided by the number of reporting intervals gives a mean per interval. Recorded coverage varies by site and date, and sensor gaps are possible. We use each series' fraction of its peak hourly mean, then scale it to the game's available car and walker pools. Linear interpolation between half-hour points keeps activity continuous at midnight. This represents a typical daily rhythm across sampled sites, with no street-specific forecast or weekday, holiday or daylight-saving adjustments.
+
+NYC Open Data's [public access policy](https://cityofnewyork.github.io/opendatatsm/publicpolicies.html) describes reuse under Administrative Code § 23-502(d). The game includes derived aggregates and gameplay adjustments. The City does not endorse or validate the simulation. Run `bun scene/editions/activity/surveys.mjs` to repeat the two public queries and compare their results against the bundled snapshot.
+
+Beirut, Calgary, Dubai and San Francisco use authored profiles. They model morning and evening commutes, busier sidewalks near sunset and a midday dip in outdoor walking in Dubai. These times and densities are gameplay assumptions.
+
+
+# The land beyond the streets
+
+The files in each city's `land` folder hold the colour, the relief and the houses of the country around it, cut into square tiles. `land.py` cuts them from open data, and a worker in the browser paints the ground from them.
+
+[© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium](https://esa-worldcover.org/en/data-access). The colour and the land cover use the 2021 Sentinel-2 RGBNIR annual composite and the 2021 v200 land cover classification under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See Zanaga et al. (2022), [ESA WorldCover 10 m 2021 v200](https://doi.org/10.5281/zenodo.7254221). The game resamples them, removes what is left of the light and adds roads, roofs, trees and fields.
+
+The relief uses the [Copernicus GLO-30 digital elevation model](https://registry.opendata.aws/copernicus-dem/). Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. Close to the eye the drawn ground follows the coarser height grid that cars and planes touch.
+
+The houses are the building outlines of [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), reduced to boxes. They are available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Heights without a survey are estimates.
+
+The grain of soil, grass, rock, rippled sand and paving slabs close to the car comes from the scans `rocky_trail`, `withered_grass`, `leafy_grass`, `rock_face_03`, `sandy_gravel`, `aerial_beach_01` and `concrete_pavement_02` of [Poly Haven](https://polyhaven.com/textures), released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+## Rebuilding
+
+Build the city once, because the relief follows its levelled heights. Then run these commands from the repository root. The cache keeps the downloads. The map extract is the one that the region of the city uses, see the readme in its `region` folder.
+
+```sh
+uv run scene/editions/earth.py /path/to/cache/earth
+uv run scene/editions/land.py beirut /path/to/cache/ground <build>/deck /path/to/lebanon-latest.osm.pbf
+```
+
+
+# Bahragossa
+
+Streets, lanes, speed limits, parks and water: © OpenStreetMap contributors, ODbL 1.0, from the Geofabrik extract of Aragón.
+
+Kerbs, traffic lights, trees, street furniture, parking and road lines: Ayuntamiento de Zaragoza, cartografía municipal 1:500.
+
+Houses, floors and years: Dirección General del Catastro, INSPIRE buildings of the municipality 50900.
+
+Heights of the ground, the rivers and the bridges: MDT5 and MDS5, © Instituto Geográfico Nacional, CC BY 4.0 (servicios.idee.es/wcs-inspire/mdt, wcs-mds.idee.es/mds).
+
+Tesla Model 3: "Tesla M3 model" by wintrez (sketchfab.com/wintrez), CC BY 4.0, changed. See deck/vehicle-credits.txt.
+
+Streets are level within the city, except at bridges and underpasses, whose slopes are computed. The Pilar is modelled by hand after its footprint. Signal timings, facades and shop names are invented.
+
+
+# The fifty kilometres around Zaragoza
+
+Roads and houses: © OpenStreetMap contributors, ODbL 1.0, and Dirección General del Catastro.
+
+Heights: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA.
+
+Picture: ESA WorldCover 2021 composite, contains modified Copernicus Sentinel data.
+
+Runways: OurAirports, public domain.
